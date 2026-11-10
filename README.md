@@ -8,6 +8,8 @@ Creators can now create an account, sign in with email/password or Google, and p
 
 Android/Capacitor setup, native camera capture, private offline downloads, image compression, resumable media uploads, and paginated catalog management are documented in [the web app runbook](apps/web/README.md). The current catalog uses `CreatorProfile` and `CreativeWork`; the Artist/Album/Track descriptions below are historical.
 
+Public releases now have social sharing and a comment section. See [social sharing and release comments](docs/social-and-comments.md) for user behavior, API endpoints, permissions, and deployment steps.
+
 ## Tech Stack
 
 - Turborepo for workspace orchestration
@@ -123,6 +125,8 @@ npm run tailwind:watch
 ```
 
 ## Local Setup
+
+For a quick local launch after installing dependencies and applying migrations, run `./scripts/start_local.ps1` from the repository root in PowerShell. It starts the web app and API, checks both responses, and prints their URLs. If ports 3000 or 8000 are occupied, it selects nearby free ports and connects the frontend to the selected API port. Server errors are written to `.tmp/web-error.log` and `.tmp/api-error.log`.
 
 ### Prerequisites
 

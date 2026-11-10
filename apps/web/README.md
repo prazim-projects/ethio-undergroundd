@@ -1,5 +1,7 @@
 # Ethio Underground web and Android app
 
+Each public release has a **Discussion** link. Its release page includes social sharing and signed-in comments; see [the feature guide](../../docs/social-and-comments.md).
+
 The Vue/Vite app runs in a browser/PWA or in Capacitor 8 on Android (application ID `et.ethiounderground.app`). Run commands below from the repository root unless stated otherwise.
 
 ## Web
