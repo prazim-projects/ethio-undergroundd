@@ -11,7 +11,7 @@
         <video v-else-if="kind === 'video' && source" :src="source" controls playsinline @playing="loaded" @error="error = 'Video could not be played.'" />
         <p v-else>No inline preview is available for this file.</p>
         <p v-if="work.description">{{ work.description }}</p>
-        <div class="viewer-actions"><a :href="source" target="_blank" rel="noopener noreferrer">Open original</a><a :href="workDownloadUrl(work.id)">Download</a><OfflineDownload :key="work.id" :work="work" /><button v-if="work.isPayable" class="primary-button" @click="$emit('pay', work)">Pay {{ work.priceEtb }} ETB</button></div>
+        <div class="viewer-actions"><a :href="source" target="_blank" rel="noopener noreferrer">Open original</a><a :href="workDownloadUrl(work.id)">Download</a><RouterLink :to="`/works/work-${work.id}`" @click="$emit('close')">Share & discuss</RouterLink><OfflineDownload :key="work.id" :work="work" /><button v-if="work.isPayable" class="primary-button" @click="$emit('pay', work)">Pay {{ work.priceEtb }} ETB</button></div>
       </div>
     </section>
   </div>
@@ -19,6 +19,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { X } from 'lucide-vue-next';
+import { RouterLink } from 'vue-router';
 import { mediaKind } from '../lib/media';
 import { workDownloadUrl } from '../lib/graphql';
 import type { CreativeWork } from '../composables/use-catalog';

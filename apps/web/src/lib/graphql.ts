@@ -86,6 +86,49 @@ export function recordWorkPlay(workId: string | number) {
   return postEmpty<{ playCount: number; downloadCount: number }>(`/works/${workId}/play/`);
 }
 
+export interface WorkComment {
+  id: number;
+  body: string;
+  createdAt: string;
+  author: string;
+  isOwn: boolean;
+}
+
+export interface WorkCommentsPage {
+  comments: WorkComment[];
+  page: number;
+  total: number;
+  hasMore: boolean;
+}
+
+async function commentRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${API_ORIGIN}${path}`, init);
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error ?? "Comments are unavailable");
+  return payload as T;
+}
+
+export function getWorkComments(workId: string, page = 1, token = "") {
+  return commentRequest<WorkCommentsPage>(`/works/${encodeURIComponent(workId)}/comments/?page=${page}`, {
+    headers: token ? { Authorization: `Token ${token}` } : {},
+  });
+}
+
+export function addWorkComment(workId: string, body: string, token: string) {
+  return commentRequest<{ comment: WorkComment }>(`/works/${encodeURIComponent(workId)}/comments/`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Token ${token}` },
+    body: JSON.stringify({ body }),
+  });
+}
+
+export function removeWorkComment(workId: string, commentId: number, token: string) {
+  return commentRequest<{ deleted: true }>(`/works/${encodeURIComponent(workId)}/comments/${commentId}/`, {
+    method: "DELETE",
+    headers: { Authorization: `Token ${token}` },
+  });
+}
+
 export function initiateTelebirrPayment(workId: string | number) {
   return postEmpty<{ provider: "telebirr"; checkoutUrl: string; amount: string; currency: "ETB" }>(`/works/${workId}/pay/`);
 }

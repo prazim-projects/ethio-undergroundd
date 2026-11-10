@@ -35,6 +35,7 @@
             <div v-if="visibleWorks.length" class="track-list"><WorkRow v-for="(work, index) in visibleWorks" :key="work.id" :work="work" :index="index" :active="playingWork?.id === work.id" @open="openWork" @share="shareWork" @pay="payForWork" /></div>
             <div v-else class="empty-state"><Disc3 :size="38" /><h2>{{ page === 'search' ? 'No matches this time' : 'The next release starts here' }}</h2><p>{{ page === 'search' ? 'Try another artist, title, or city.' : 'There are no published works in this selection yet.' }}</p><RouterLink to="/publish" class="primary-button">Upload a work</RouterLink></div>
           </section><aside v-if="page === 'home' || page === 'search'" class="artist-column"><div class="section-heading"><h2>Behind the sound</h2><Mic2 :size="18" /></div><RouterLink v-for="profile in profiles.slice(0, 5)" :key="profile.id" :to="creatorProfilePath(profile.publicId)" class="artist-row"><img v-if="profile.avatar" :src="mediaUrl(profile.avatar)" :alt="profile.displayName" loading="lazy" /><span v-else class="artist-avatar">{{ profile.displayName.slice(0, 2) }}</span><span><strong>{{ profile.displayName }}</strong><small>{{ profile.location || 'Independent creator' }}</small></span><ChevronRight :size="16" /></RouterLink><p v-if="!profiles.length" class="muted">Artists will appear here as they publish.</p><div class="local-note"><span class="tibeb-mark" aria-hidden="true"></span><h3>Keep it independent.</h3><p>Music, words, and images from Ethiopia's creative community.</p><RouterLink to="/publish">Add your voice <ArrowUpRight :size="16" /></RouterLink></div></aside></div>
+          <WorkCommunity v-if="page === 'work' && selectedWork" :work="selectedWork" />
         </template>
       </template>
       <InstallPanel v-else-if="page === 'install'" />
@@ -65,6 +66,7 @@ import WorkArtwork from './components/WorkArtwork.vue';
 import WorkRow from './components/WorkRow.vue';
 import MusicPlayer from './components/MusicPlayer.vue';
 import WorkViewer from './components/WorkViewer.vue';
+import WorkCommunity from './components/WorkCommunity.vue';
 import ThemePicker from './components/ThemePicker.vue';
 import AbyssiniaPortrait from './components/AbyssiniaPortrait.vue';
 import BrandWordmark from './components/BrandWordmark.vue';
