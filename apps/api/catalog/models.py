@@ -52,6 +52,16 @@ class CreativeWork(models.Model):
         return self.title
 
 
+class WorkComment(models.Model):
+    work = models.ForeignKey(CreativeWork, related_name="comments", on_delete=models.CASCADE)
+    author = models.ForeignKey(User, related_name="work_comments", on_delete=models.CASCADE)
+    body = models.TextField(max_length=1000)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+
 class UploadSession(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     creator = models.ForeignKey(CreatorProfile, on_delete=models.CASCADE)

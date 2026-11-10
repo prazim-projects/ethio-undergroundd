@@ -21,6 +21,7 @@ from django.views.decorators.csrf import csrf_exempt
 from graphene_django.views import GraphQLView
 
 from catalog.auth import fayda_sign_in_callback, fayda_sign_in_start, google_sign_in, profile_detail, sign_in, sign_up
+from catalog.comments import delete_work_comment, work_comments
 from catalog.payments import initiate_telebirr_payment
 from catalog.resumable import start_upload, upload_session
 from catalog.uploads import download_work, my_works, record_work_play, stream_work, update_work_settings, upload_work, public_media
@@ -43,6 +44,8 @@ urlpatterns = [
     path('works/uploads/', start_upload),
     path('works/uploads/<uuid:upload_id>/', upload_session),
     path('works/mine/', my_works),
+    path('works/<int:work_id>/comments/', work_comments),
+    path('works/<int:work_id>/comments/<int:comment_id>/', delete_work_comment),
     path('works/<int:work_id>/stream/', stream_work),
     path('works/<int:work_id>/download/', download_work),
     path('works/<int:work_id>/play/', record_work_play),
