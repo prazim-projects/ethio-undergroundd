@@ -10,7 +10,7 @@ test('release discussion displays comments and public sharing links', async ({ p
     }, headers: { 'Access-Control-Allow-Origin': '*' } });
   });
   await page.goto('/');
-  await page.locator('[data-work-id="1"]').getByRole('link', { name: 'Discussion' }).click();
+  await page.locator('[data-work-id="1"]').getByRole('link', { name: 'Comment on Midnight in Addis' }).click();
   await expect(page.getByRole('heading', { name: 'Conversation' })).toBeVisible();
   await expect(page.locator('.comment-card')).toContainText('<script>unsafe</script>');
   expect(await page.evaluate(() => (window as any).unsafe)).toBeUndefined();

@@ -1,4 +1,5 @@
 <template>
+  <div v-if="initialHomeLoading" class="welcome-screen" role="status" aria-live="polite"><AudioLines :size="40" aria-hidden="true" /><strong>Welcome to Ethio Underground</strong><p>Independent voices. Finding your frequency...</p><span class="loading-spinner" aria-hidden="true"></span></div>
   <div class="app-shell" :class="{ 'has-player': playingWork }">
     <aside class="sidebar">
       <RouterLink to="/" class="brand" aria-label="Ethio Underground home"><AudioLines :size="30" /><span>ETHIO<br /><BrandWordmark /></span></RouterLink>
@@ -28,7 +29,7 @@
         <div v-else-if="error" class="empty-state" role="alert"><WifiOff :size="30" /><h2>Could not load the catalog</h2><p>{{ error }}</p><button class="primary-button" @click="refresh(true)">Try again</button></div>
         <template v-else>
           <section v-if="page === 'home' && music.length && !filter" class="release-section" aria-labelledby="rotation-title"><div class="section-heading"><h2 id="rotation-title">In rotation</h2><span>Independent sounds, on repeat</span></div><div class="release-grid"><article v-for="work in music.slice(0, 4)" :key="work.id" class="release">
-            <button class="release-cover" :aria-label="`Play ${work.title}`" @click="openWork(work)"><WorkArtwork :work="work" /><span class="release-play"><Play :size="23" fill="currentColor" /></span></button><button class="release-title" @click="openWork(work)">{{ work.title }}</button><RouterLink :to="creatorProfilePath(work.creator.publicId)">{{ work.creator.displayName }}</RouterLink><span>{{ work.creator.location || 'Independent release' }}</span>
+            <button class="release-cover" :aria-label="`Open artwork for ${work.title}`" @click="openWork(work)"><WorkArtwork :work="work" /><span class="release-play"><Play :size="23" fill="currentColor" /></span></button><button class="release-title" @click="openWork(work)">{{ work.title }}</button><RouterLink :to="creatorProfilePath(work.creator.publicId)">{{ work.creator.displayName }}</RouterLink><span>{{ work.creator.location || 'Independent release' }}</span><WorkActions :work="work" @open="openWork" @share="shareWork" />
           </article></div></section>
           <section v-if="page === 'creator' && selectedCreator" class="artist-heading"><img v-if="selectedCreator.avatar" :src="mediaUrl(selectedCreator.avatar)" :alt="selectedCreator.displayName" /><div v-else class="artist-avatar"><Mic2 :size="32" /></div><div><h2>{{ selectedCreator.displayName }}</h2><p>{{ selectedCreator.location }}</p><p>{{ selectedCreator.bio }}</p></div></section>
           <div class="catalog-layout"><section class="track-section" aria-label="Published works"><div class="section-heading"><h2>{{ page === 'search' ? 'Search results' : page === 'creator' ? 'Discography & works' : page === 'work' ? 'Release' : 'The local rotation' }}</h2><span>{{ visibleWorks.length }} {{ visibleWorks.length === 1 ? 'work' : 'works' }}</span></div>
@@ -64,6 +65,7 @@ import { creatorProfilePath, mediaUrl, recordWorkPlay, initiateTelebirrPayment }
 import { mediaKind } from './lib/media';
 import WorkArtwork from './components/WorkArtwork.vue';
 import WorkRow from './components/WorkRow.vue';
+import WorkActions from './components/WorkActions.vue';
 import MusicPlayer from './components/MusicPlayer.vue';
 import WorkViewer from './components/WorkViewer.vue';
 import WorkCommunity from './components/WorkCommunity.vue';
@@ -85,6 +87,7 @@ const MyCreations = defineAsyncComponent(() => import('./components/MyCreations.
 const OfflineLibrary = defineAsyncComponent(() => import('./components/OfflineLibrary.vue'));
 const InstallPanel = defineAsyncComponent(() => import('./components/InstallPanel.vue'));
 const PasswordRecovery = defineAsyncComponent(() => import('./components/PasswordRecovery.vue'));
+const initialHomeLoading = ref(location.pathname === '/');
 const router = useRouter();
 const route = useRoute();
 const { profiles, works, selectedCreator, selectedWork, loading, error, load, loadCreator, loadWork, updateStats } = useCatalog();
@@ -118,7 +121,9 @@ async function refresh(force = false) {
   search.value = String(route.query.q || '');
   if (page.value === 'creator') await loadCreator(decodeURIComponent(route.path.split('/').pop()!), force);
   else if (page.value === 'work') await loadWork(route.path.split('/').pop()!.replace(/^work-/, ''), force);
-  else if (page.value === 'home' || page.value === 'search') await load(search.value, filter.value, force);
+  else if (page.value === 'home' || page.value === 'search') {
+    try { await load(search.value, filter.value, force); } finally { initialHomeLoading.value = false; }
+  } else initialHomeLoading.value = false;
 }
 function playWork(work: CreativeWork) {
   if (music.value.some((item) => item.id === work.id)) playbackQueue.value = [...music.value];
@@ -141,7 +146,7 @@ async function shareWork(work: CreativeWork) {
 }
 async function payForWork(work: CreativeWork) { try { const payment = await initiateTelebirrPayment(work.id); location.assign(payment.checkoutUrl); } catch (err) { notify(err instanceof Error ? err.message : 'Payment is unavailable.'); } }
 function networkChanged() { online.value = navigator.onLine; }
-watch(() => route.fullPath, () => { viewedWork.value = null; content.value?.scrollTo({ top: 0, behavior: 'auto' }); void refresh(); }, { immediate: true });
+watch(() => route.fullPath, () => { viewedWork.value = null; content.value?.scrollTo({ top: 0, behavior: 'auto' }); void refresh(); if (route.hash === '#comments') setTimeout(() => document.getElementById('comments')?.focus(), 300); }, { immediate: true });
 watch(() => user.value?.id, () => { clearPlayback(); playingWork.value = null; viewedWork.value = null; offlineQueue.value = []; playbackQueue.value = []; });
 onMounted(() => { window.addEventListener('online', networkChanged); window.addEventListener('offline', networkChanged); });
 onUnmounted(() => { clearTimeout(toastTimer); window.removeEventListener('online', networkChanged); window.removeEventListener('offline', networkChanged); });

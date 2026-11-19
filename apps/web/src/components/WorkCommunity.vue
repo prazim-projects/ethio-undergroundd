@@ -11,7 +11,7 @@
       </div>
       <p v-if="shareError" role="alert" class="form-error">{{ shareError }}</p>
     </div>
-    <div class="community-comments">
+    <div id="comments" class="community-comments" tabindex="-1">
       <div class="section-heading"><h2>Conversation</h2><span v-if="total !== null">{{ total }} {{ total === 1 ? 'comment' : 'comments' }}</span></div>
       <form v-if="isAuthenticated" class="comment-form" @submit.prevent="submit">
         <label :for="`comment-${work.id}`">Add your voice</label>
