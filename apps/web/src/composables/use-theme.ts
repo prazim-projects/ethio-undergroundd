@@ -5,10 +5,9 @@ export const THEME_KEY = 'underground_theme';
 export const themeOptions = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
-  { value: 'abyssinia', label: 'Abyssinia' },
 ] as const;
 const isTheme = (value: unknown): value is Theme => themeOptions.some((option) => option.value === value);
-const theme = ref<Theme>(isTheme(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'light');
+const theme = ref<Theme>(isTheme(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'dark');
 const chromeColors: Record<Theme, string> = { light: '#171d19', dark: '#111916', abyssinia: '#20150e' };
 
 function apply(value: Theme) {
@@ -18,7 +17,7 @@ function apply(value: Theme) {
 }
 apply(theme.value);
 window.addEventListener('storage', (event) => {
-  if (event.key === THEME_KEY) apply(isTheme(event.newValue) ? event.newValue : 'light');
+  if (event.key === THEME_KEY || event.key === null) apply(isTheme(event.newValue) ? event.newValue : 'dark');
 });
 
 export function useTheme() {

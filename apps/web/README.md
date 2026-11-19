@@ -41,7 +41,7 @@ On the Django server, set `FRONTEND_URL` to the new public frontend origin. If o
 
 ## Appearance
 
-Use **Color theme** in the header to choose **Light**, **Dark**, or **Abyssinia**. The choice persists on the device and is applied before first paint, including offline reloads. Light is the default. Dark uses charcoal/emerald surfaces with bright text. Abyssinia uses warm ink, parchment, gold, green/red tibeb accents, and original Ethiopian anime-inspired creative figures in the sidebar, mobile bottom bar, home hero and footer. All palettes include explicit text, muted text, input, placeholder, button, error, notice, player and preview colors.
+Use **Color theme** in the header to choose **Light** or **Dark** (Abyssinia is temporarily hidden). The choice persists on the device and is applied before first paint, including offline reloads. Dark is the default for new visits, unavailable storage and invalid or saved Abyssinia preferences. Explicit Light or Dark choices remain saved. Dark uses charcoal/emerald surfaces with bright text. Abyssinia uses warm ink, parchment, gold, green/red tibeb accents, and original Ethiopian anime-inspired creative figures in the sidebar, mobile bottom bar, home hero and footer. All palettes include explicit text, muted text, input, placeholder, button, error, notice, player and preview colors.
 
 The original transparent illustration is `src/assets/abyssinia-creatives.png`, generated with the built-in imagegen tool. The prompt and intended use are recorded in `src/assets/abyssinia-creatives.md`. It is a static app asset and is included in the asset-only offline shell cache.
 

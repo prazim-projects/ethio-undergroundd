@@ -17,7 +17,7 @@ function contrast(foreground: string, background: string) {
   return (a + 0.05) / (b + 0.05);
 }
 
-for (const theme of ['light', 'dark', 'abyssinia']) {
+for (const theme of ['light', 'dark']) {
   test(`${theme}: readable catalog, player, previews, forms, errors and saved preference`, async ({ page }, info) => {
     await mockCatalog(page);
     await page.route('**/auth/sign-in/', (route) => route.fulfill({ status: route.request().method() === 'OPTIONS' ? 204 : 400, json: { error: 'Please check your sign-in details.' }, headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' } }));
@@ -91,15 +91,32 @@ for (const theme of ['light', 'dark', 'abyssinia']) {
   });
 }
 
+test('dark is the first-visit default and clearing a preference restores it', async ({ page }) => {
+  await mockCatalog(page);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#111916');
+  await page.getByRole('combobox', { name: 'Color theme' }).selectOption('light');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.evaluate(() => {
+    localStorage.removeItem('underground_theme');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'underground_theme', newValue: null }));
+  });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
 test('stored invalid themes and unavailable browser storage keep the app usable', async ({ page }) => {
   await mockCatalog(page);
   await page.addInitScript(() => localStorage.setItem('underground_theme', 'unknown-theme'));
   await page.goto('/');
-  await expect(page.getByRole('combobox', { name: 'Color theme' })).toHaveValue('light');
+  await expect(page.getByRole('combobox', { name: 'Color theme' })).toHaveValue('dark');
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('Storage unavailable'); }; });
-  await page.getByRole('combobox', { name: 'Color theme' }).selectOption('abyssinia');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'abyssinia');
-  await expect(page.getByRole('heading', { name: 'Ancient soul. Future frequency.' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Color theme' }).selectOption('light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByRole('option', { name: 'Abyssinia' })).toHaveCount(0);
 });
 
 test('shared release links use the public frontend instead of the native or preview origin', async ({ page, context }) => {
@@ -109,7 +126,7 @@ test('shared release links use the public frontend instead of the native or prev
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }));
   await page.goto('/');
-  await page.getByRole('button', { name: 'Share Midnight in Addis' }).click();
+  await page.locator('[data-work-id="1"]').getByRole('button', { name: 'Share Midnight in Addis' }).click();
   expect(apiRequests).toContain('https://prasim.pythonanywhere.com/graphql/');
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('https://ethio-underground.vercel.app/works/work-1');
 });

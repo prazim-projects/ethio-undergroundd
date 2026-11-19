@@ -45,7 +45,7 @@ test('dismissed installation remains retryable through manual steps', async ({ p
 
 test('the installation page remains accessible and readable in every theme', async ({ page }) => {
   await page.goto('/install');
-  for (const theme of ['light', 'dark', 'abyssinia']) {
+  for (const theme of ['light', 'dark']) {
     await page.getByRole('combobox', { name: 'Color theme' }).selectOption(theme);
     const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(result.violations.map((v) => ({ id: v.id, targets: v.nodes.map((node) => node.target) }))).toEqual([]);

@@ -25,7 +25,7 @@ export default defineConfig(({ mode }) => {
       name: "Ethio Underground", short_name: "Underground",
       description: "Independent music and creative voices from Ethiopia.",
       id: "/", start_url: "/", scope: "/", display: "standalone",
-      background_color: "#f9faf9", theme_color: "#171d19",
+      background_color: "#111916", theme_color: "#111916",
       icons: [
         { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
         { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
