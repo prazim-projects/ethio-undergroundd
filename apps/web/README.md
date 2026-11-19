@@ -106,3 +106,7 @@ npm run test:ui --workspace apps/web -- tests/browser/themes.spec.ts
 ```
 
 Backend tests include upload ownership, interrupted chunks, exact offsets, completion retries, expiry/cleanup, size/quota rules, CORS and catalog pagination. Browser tests exercise offline persistence/playback/deletion, account isolation, pagination/cache refresh, and image dimensions/transparency. Verify camera capture/cancellation, offline audio/video playback and storage removal on a physical Android device before release.
+
+## Creator streaks
+
+The creator homepage now includes login/upload activity and Sunset Breeze milestones. Every 15 active days nominates 300 ETB for login and 600 ETB for upload; the top two creators in each shared 15-day round each qualify for a 500 ETB bonus. Each streak earns a freeze at 30/60/90 active days. Cash requires admin originality review. Apply migrations through 0013 and schedule `python manage.py settle_creator_rewards` daily at 00:05 Africa/Addis_Ababa (21:05 UTC). Public rules: /rewards-rules; rankings: /leaderboard.

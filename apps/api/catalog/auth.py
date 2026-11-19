@@ -29,7 +29,7 @@ def _profile_payload(profile):
     }
 
 
-def _token_response(user):
+def _token_response(user, *, show_onboarding=False):
     from rest_framework.authtoken.models import Token
 
     profile, _ = CreatorProfile.objects.get_or_create(
@@ -39,6 +39,7 @@ def _token_response(user):
     return JsonResponse(
         {
             "token": Token.objects.get_or_create(user=user)[0].key,
+            "showOnboarding": show_onboarding,
             "user": {
                 "id": user.id,
                 "username": user.username,
@@ -83,7 +84,7 @@ def sign_up(request):
     user = User.objects.create_user(username=username, email=email, password=password)
     CreatorProfile.objects.create(user=user, display_name=display_name, profile_type=profile_type)
     login(request, user)
-    return _token_response(user)
+    return _token_response(user, show_onboarding=True)
 
 
 @csrf_exempt
@@ -203,9 +204,9 @@ def fayda_sign_in_callback(request):
     if not user.email and email:
         user.email = email
         user.save(update_fields=["email"])
-    CreatorProfile.objects.get_or_create(user=user, defaults={"display_name": display_name})
+    _, profile_created = CreatorProfile.objects.get_or_create(user=user, defaults={"display_name": display_name})
     login(request, user)
-    return _token_response(user)
+    return _token_response(user, show_onboarding=profile_created)
 
 
 @csrf_exempt
@@ -247,6 +248,7 @@ def profile_detail(request):
             return JsonResponse({"error": error}, status=400)
         profile.avatar = avatar
 
+    role_changed = profile.profile_type != profile_type
     profile.display_name = display_name
     profile.profile_type = profile_type
     profile.bio = payload.get("bio", profile.bio).strip()
@@ -255,7 +257,7 @@ def profile_detail(request):
     if isinstance(disciplines, str):
         profile.disciplines = [item.strip() for item in disciplines.split(",") if item.strip()][:8]
     profile.save()
-    return JsonResponse({"user": {"id": user.id, "username": user.username, "email": user.email, **_profile_payload(profile)}})
+    return JsonResponse({"user": {"id": user.id, "username": user.username, "email": user.email, **_profile_payload(profile)}, "showOnboarding": role_changed})
 
 
 @csrf_exempt
@@ -285,9 +287,9 @@ def google_sign_in(request):
         username=email,
         defaults={"email": email, "first_name": claims.get("given_name", ""), "last_name": claims.get("family_name", "")},
     )
-    CreatorProfile.objects.get_or_create(
+    _, profile_created = CreatorProfile.objects.get_or_create(
         user=user,
         defaults={"display_name": claims.get("name") or email.split("@")[0]},
     )
     login(request, user)
-    return _token_response(user)
+    return _token_response(user, show_onboarding=profile_created)

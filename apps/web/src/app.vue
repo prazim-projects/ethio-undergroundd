@@ -23,6 +23,7 @@
         <img :src="abyssiniaArt" alt="Original anime-inspired Ethiopian creatives: a krar musician, a sound artist, and a visual artist in tibeb-accented clothing." class="abyssinia-hero__art" fetchpriority="high" width="2172" height="724" />
         <span class="abyssinia-hero__stamp" aria-hidden="true">ADDIS ABABA · ORIGINAL VOICES</span>
       </section>
+      <div v-if="page === 'home'" class="home-engagement" :class="{ 'home-engagement--single': user?.profileType !== 'creator' }"><CreatorCalendar v-if="user?.profileType === 'creator'" :key="user.id" /><LeaderboardPanel compact /></div>
       <template v-if="['home', 'search', 'creator', 'work'].includes(page)">
         <div v-if="page === 'home' || page === 'search'" class="browse-tabs" aria-label="Browse work type"><button v-for="type in types" :key="type.value" :class="{ active: filter === type.value }" :aria-pressed="filter === type.value" @click="setFilter(type.value)">{{ type.label }}</button></div>
         <div v-if="loading" class="loading-state" role="status"><span class="loading-spinner" aria-hidden="true"></span>Loading the catalog...</div>
@@ -39,25 +40,26 @@
           <WorkCommunity v-if="page === 'work' && selectedWork" :work="selectedWork" />
         </template>
       </template>
-      <InstallPanel v-else-if="page === 'install'" />
+      <LeaderboardPanel v-else-if="page === 'leaderboard'" /><RewardsRules v-else-if="page === 'rules'" /><InstallPanel v-else-if="page === 'install'" />
       <PasswordRecovery v-else-if="page === 'forgot-password' || page === 'reset-password'" :key="route.path" />
       <div v-else-if="page === 'publish'" class="account-layout"><AuthPanel v-if="!isAuthenticated" /><WorkUpload @go-profile="router.push('/profile')" @uploaded="router.push('/')" /></div>
       <MyCreations v-else-if="page === 'creations'" />
       <OfflineLibrary v-else-if="page === 'downloads'" @open="openOfflineWork" />
       <div v-else-if="page === 'profile'" class="account-layout"><AuthPanel /><ProfilePanel v-if="isAuthenticated" /></div>
       <div v-else class="empty-state"><h2>Page not found</h2><RouterLink to="/">Back to Discover</RouterLink></div>
-      <footer class="page-footer"><AbyssiniaPortrait v-if="theme === 'abyssinia'" :variant="2" /><span>ETHIO UNDERGROUND</span><span>Independent by nature.</span><RouterLink v-if="!nativeApp" to="/install" class="footer-install">Get the app</RouterLink><span class="flag-lines" aria-hidden="true"><i></i><i></i><i></i></span></footer>
+      <footer class="page-footer"><AbyssiniaPortrait v-if="theme === 'abyssinia'" :variant="2" /><span>ETHIO UNDERGROUND</span><span>Independent by nature.</span><RouterLink to="/rewards-rules" class="footer-install">Rewards & rules</RouterLink><RouterLink v-if="!nativeApp" to="/install" class="footer-install">Get the app</RouterLink><span class="flag-lines" aria-hidden="true"><i></i><i></i><i></i></span></footer>
     </div></main>
     <MusicPlayer v-if="playingWork" :work="playingWork" :queue="playbackQueue" :selection="selection" :resume="restoredPlayback" @select="playWork" @played="countWork" @error="notify" />
     <nav class="mobile-nav" aria-label="Mobile navigation"><RouterLink v-for="(item, index) in navigation" :key="item.path" :to="item.path" :class="{ active: page === item.page }" :aria-current="page === item.page ? 'page' : undefined"><UserAvatar v-if="item.page === 'profile' && user" /><AbyssiniaPortrait v-else-if="theme === 'abyssinia'" :variant="index" /><component v-else :is="item.icon" :size="20" /><span>{{ item.label }}</span></RouterLink></nav>
     <WorkViewer :work="viewedWork" @close="viewedWork = null" @viewed="countWork" @pay="payForWork" />
     <div v-if="message" class="app-toast" role="status">{{ message }}</div>
+    <OnboardingToast v-if="onboardingUser" :key="`${onboardingUser.id}-${onboardingUser.profileType}`" :user="onboardingUser" />
   </div>
 </template>
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
-import { AudioLines, Search, Upload, UserRound, Compass, Library, ArrowUpRight, Play, Mic2, Disc3, ChevronRight, Download, WifiOff } from 'lucide-vue-next';
+import { AudioLines, Search, Upload, UserRound, Compass, Library, ArrowUpRight, Play, Mic2, Disc3, ChevronRight, Download, WifiOff, Trophy } from 'lucide-vue-next';
 import { useAppUpdates } from './composables/use-app-updates';
 import { useCatalog, type CreativeWork } from './composables/use-catalog';
 import { useAuth } from './composables/use-auth';
@@ -65,6 +67,7 @@ import { creatorProfilePath, mediaUrl, recordWorkPlay, initiateTelebirrPayment }
 import { mediaKind } from './lib/media';
 import WorkArtwork from './components/WorkArtwork.vue';
 import WorkRow from './components/WorkRow.vue';
+import LeaderboardPanel from './components/LeaderboardPanel.vue';
 import WorkActions from './components/WorkActions.vue';
 import MusicPlayer from './components/MusicPlayer.vue';
 import WorkViewer from './components/WorkViewer.vue';
@@ -86,12 +89,15 @@ const WorkUpload = defineAsyncComponent(() => import('./components/WorkUpload.vu
 const MyCreations = defineAsyncComponent(() => import('./components/MyCreations.vue'));
 const OfflineLibrary = defineAsyncComponent(() => import('./components/OfflineLibrary.vue'));
 const InstallPanel = defineAsyncComponent(() => import('./components/InstallPanel.vue'));
-const PasswordRecovery = defineAsyncComponent(() => import('./components/PasswordRecovery.vue'));
+const RewardsRules = defineAsyncComponent(() => import('./components/RewardsRules.vue'));
+const CreatorCalendar = defineAsyncComponent(() => import('./components/CreatorCalendar.vue'));
+const OnboardingToast = defineAsyncComponent(() => import('./components/OnboardingToast.vue'));
 const initialHomeLoading = ref(location.pathname === '/');
+const PasswordRecovery = defineAsyncComponent(() => import('./components/PasswordRecovery.vue'));
 const router = useRouter();
 const route = useRoute();
 const { profiles, works, selectedCreator, selectedWork, loading, error, load, loadCreator, loadWork, updateStats } = useCatalog();
-const { user, isAuthenticated } = useAuth();
+const { user, isAuthenticated, onboardingUser } = useAuth();
 const { needRefresh, updateServiceWorker } = useAppUpdates();
 const content = ref<HTMLElement>();
 const search = ref('');
@@ -104,10 +110,10 @@ const viewedWork = ref<CreativeWork | null>(null);
 const offlineQueue = ref<CreativeWork[]>([]);
 const selection = ref(0);
 const online = ref(navigator.onLine);
-const navigation = [{ path: '/', page: 'home', label: 'Discover', icon: Compass }, { path: '/search', page: 'search', label: 'Search', icon: Search }, { path: '/publish', page: 'publish', label: 'Upload', icon: Upload }, { path: '/my-creations', page: 'creations', label: 'My works', icon: Library }, { path: '/downloads', page: 'downloads', label: 'Offline', icon: Download }, { path: '/profile', page: 'profile', label: 'Profile', icon: UserRound }];
+const navigation = [{ path: '/', page: 'home', label: 'Discover', icon: Compass }, { path: '/search', page: 'search', label: 'Search', icon: Search }, { path: '/publish', page: 'publish', label: 'Upload', icon: Upload }, { path: '/my-creations', page: 'creations', label: 'My works', icon: Library }, { path: '/downloads', page: 'downloads', label: 'Offline', icon: Download }, { path: '/leaderboard', page: 'leaderboard', label: 'Leaderboard', icon: Trophy }, { path: '/profile', page: 'profile', label: 'Profile', icon: UserRound }];
 const types = [{ value: '', label: 'Everything' }, { value: 'music', label: 'Music' }, { value: 'poetry', label: 'Spoken & written' }, { value: 'photography', label: 'Photography' }, { value: 'visual_art', label: 'Visual art' }, { value: 'videography', label: 'Film' }];
-const page = computed(() => route.path === '/forgot-password' ? 'forgot-password' : route.path === '/reset-password' ? 'reset-password' : route.path === '/install' ? 'install' : route.path.startsWith('/creators/') ? 'creator' : route.path.startsWith('/works/') ? 'work' : navigation.find((item) => item.path === route.path)?.page || 'missing');
-const titles: Record<string, string> = { home: 'Find your frequency.', search: 'Dig a little deeper.', publish: 'Your next release.', creations: 'Your catalog.', downloads: 'Offline downloads.', profile: 'Your space.', install: 'Take Underground with you.' };
+const page = computed(() => route.path === '/rewards-rules' ? 'rules' : route.path === '/forgot-password' ? 'forgot-password' : route.path === '/reset-password' ? 'reset-password' : route.path === '/install' ? 'install' : route.path.startsWith('/creators/') ? 'creator' : route.path.startsWith('/works/') ? 'work' : navigation.find((item) => item.path === route.path)?.page || 'missing');
+const titles: Record<string, string> = { leaderboard: 'The Creator League.', rules: 'A fair place to grow.', home: 'Find your frequency.', search: 'Dig a little deeper.', publish: 'Your next release.', creations: 'Your catalog.', downloads: 'Offline downloads.', profile: 'Your space.', install: 'Take Underground with you.' };
 const title = computed(() => page.value === 'forgot-password' ? 'Recover your account.' : page.value === 'reset-password' ? 'A fresh start.' : page.value === 'creator' ? selectedCreator.value?.displayName || 'Artist' : page.value === 'work' ? selectedWork.value?.title || 'Release' : titles[page.value] || 'Lost in the mix.');
 const subtitles: Record<string, string> = { home: 'Fresh sounds and independent voices from Ethiopia and beyond.', search: 'Find a track, a voice, or a new perspective.', creator: 'Independent artist', work: 'Public release', publish: 'Music. Words. Images. Make something heard.', creations: 'Your releases, their reach, and what comes next.', profile: 'A home for you and your sound.', install: 'Install the web app or download the Android preview.' };
 const subtitle = computed(() => page.value === 'search' && search.value ? `Results for "${search.value}"` : subtitles[page.value] || '');

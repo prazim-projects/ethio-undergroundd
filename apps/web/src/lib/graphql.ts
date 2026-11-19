@@ -155,6 +155,7 @@ export interface SessionUser {
 export interface AuthResponse {
   token: string;
   user: SessionUser;
+  showOnboarding?: boolean;
 }
 
 async function postJson<T>(path: string, body: unknown, headers: Record<string, string> = {}) {
@@ -230,7 +231,7 @@ export async function updateProfile(token: string, formData: FormData) {
   if (!response.ok) throw new Error(payload.error ?? "Profile update failed");
   completeMutation(formData);
   clearManagedWorksCache();
-  return payload as { user: SessionUser };
+  return payload as { user: SessionUser; showOnboarding?: boolean };
 }
 
 export interface ManagedWork {

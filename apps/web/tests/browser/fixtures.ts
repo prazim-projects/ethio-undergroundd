@@ -19,6 +19,12 @@ function silentWav() {
 }
 
 export async function mockCatalog(page: Page) {
+  await page.route('**/leaderboard/', (route) => route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: {
+    startDate: '2026-11-19', endDate: '2026-12-03', secondsRemaining: 864000, lastRound: null,
+    entries: [{ rank: 1, publicId: 'audit-artist', username: 'audit', displayName: 'Addis Sessions', avatar: '', score: 24, loginDays: 12, uploadDays: 12 },
+      { rank: 2, publicId: 'selam', username: 'selam', displayName: 'Selam Visuals', avatar: '', score: 21, loginDays: 12, uploadDays: 9 },
+      { rank: 3, publicId: 'bekele', username: 'bekele', displayName: 'Bekele Words', avatar: '', score: 18, loginDays: 10, uploadDays: 8 }],
+  } }));
   const counts = new Map<string, number>();
   await page.route('**/graphql/', async (route) => {
     const body = route.request().postDataJSON();
@@ -47,4 +53,18 @@ export async function mockCatalog(page: Page) {
     }
   });
   return counts;
+}
+
+export async function mockCreatorRewards(page: Page) {
+  await page.route('**/creator/streaks/**', async (route) => {
+    const headers = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    const month = new URL(route.request().url()).searchParams.get('month') || '2026-11';
+    const days = [{ date: '2026-11-17', login: true, upload: false }, { date: '2026-11-18', login: false, upload: true }, { date: '2026-11-19', login: true, upload: true }];
+    return route.fulfill({ headers, json: { today: '2026-11-19', month, days, week: Array.from({ length: 7 }, (_, index) => days.find((day) => day.date === `2026-11-${13 + index}`) || { date: `2026-11-${13 + index}`, login: false, upload: false }),
+      loginStreak: 15, uploadStreak: 15, bonuses: [],
+      summaries: { login: { current: 15, best: 30, progress: 0, daysToNext: 15, freezes: 1, frozenDates: ['2026-11-16'], rewardEtb: 300 }, upload: { current: 15, best: 15, progress: 0, daysToNext: 15, freezes: 0, frozenDates: [], rewardEtb: 600 } },
+      milestones: ['login', 'upload'].map((kind) => ({ kind, startDate: '2026-11-05', endDate: '2026-11-19', sequence: 1, amountEtb: kind === 'login' ? 300 : 600, status: 'pending' })),
+    } });
+  });
 }
