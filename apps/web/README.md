@@ -14,7 +14,7 @@ npm run build --workspace apps/web
 
 Web builds use `dist/`, with an asset-only service worker. API responses, credentials and media are excluded from service-worker caches.
 
-Password recovery is linked from the sign-in panel through `/forgot-password` and `/reset-password`. Configure production SMTP with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` / `EMAIL_USE_SSL`, and `DEFAULT_FROM_EMAIL`; set `FRONTEND_URL` to the public frontend. Set a shared `DJANGO_CACHE_BACKEND` / `DJANGO_CACHE_LOCATION` for recovery rate limits across workers.
+Password recovery is linked from the sign-in panel through `/forgot-password` and `/reset-password`. Configure production SMTP with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` / `EMAIL_USE_SSL`, and `DEFAULT_FROM_EMAIL`; set `FRONTEND_URL` to the public frontend. Set a shared `DJANGO_CACHE_BACKEND` / `DJANGO_CACHE_LOCATION` for recovery rate limits across workers. Installed PWAs use the deployed release, so both API and frontend must be updated. The shell checks for worker updates on focus, visibility, reconnect, and hourly, then offers **Update app** before reloading. Keep the worker cache headers in `vercel.json` when deploying.
 
 ## Install and download from the website
 

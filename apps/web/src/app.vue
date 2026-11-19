@@ -15,7 +15,7 @@
     </div></header>
     <main ref="content" class="shell-content"><div class="page-content">
       <div v-if="!online" class="notice" role="status"><WifiOff :size="18" />You are offline. Open Offline downloads to play saved works.</div>
-      <div v-if="needRefresh" class="notice">An update is ready.<button @click="updateServiceWorker(true)">Update app</button></div>
+      <div v-if="needRefresh" class="notice" role="status">An update is ready.<button @click="updateServiceWorker(true)">Update app</button></div>
       <header class="page-heading"><div><p class="eyebrow">{{ page === 'home' ? 'FROM ETHIOPIA, WITH SOUND' : 'ETHIO UNDERGROUND' }}</p><h1>{{ title }}</h1><p>{{ subtitle }}</p></div><RouterLink v-if="!nativeApp && page !== 'install'" to="/install" class="secondary-button get-app-link"><Download :size="16" />Get app</RouterLink></header>
       <section v-if="theme === 'abyssinia' && page === 'home'" class="abyssinia-hero" aria-labelledby="abyssinia-title">
         <div class="abyssinia-hero__copy"><span class="eyebrow">ROOTED HERE. REIMAGINED EVERYWHERE.</span><h2 id="abyssinia-title">Ancient soul.<br /><em>Future frequency.</em></h2><p>A new generation of Ethiopian sound, art, and stories. Discover the voices shaping what comes next.</p><RouterLink to="/search" class="primary-button">Explore the underground <ArrowUpRight :size="16" /></RouterLink></div>
@@ -57,8 +57,7 @@
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter, RouterLink } from 'vue-router';
 import { AudioLines, Search, Upload, UserRound, Compass, Library, ArrowUpRight, Play, Mic2, Disc3, ChevronRight, Download, WifiOff } from 'lucide-vue-next';
-import { useRegisterSW } from 'virtual:pwa-register/vue';
-import { Capacitor } from '@capacitor/core';
+import { useAppUpdates } from './composables/use-app-updates';
 import { useCatalog, type CreativeWork } from './composables/use-catalog';
 import { useAuth } from './composables/use-auth';
 import { creatorProfilePath, mediaUrl, recordWorkPlay, initiateTelebirrPayment } from './lib/graphql';
@@ -90,8 +89,7 @@ const router = useRouter();
 const route = useRoute();
 const { profiles, works, selectedCreator, selectedWork, loading, error, load, loadCreator, loadWork, updateStats } = useCatalog();
 const { user, isAuthenticated } = useAuth();
-const { needRefresh, updateServiceWorker } = Capacitor.isNativePlatform()
-  ? { needRefresh: ref(false), updateServiceWorker: async (_reload?: boolean) => {} } : useRegisterSW();
+const { needRefresh, updateServiceWorker } = useAppUpdates();
 const content = ref<HTMLElement>();
 const search = ref('');
 const filter = computed(() => String(route.query.type || ''));
