@@ -39,6 +39,7 @@
         </template>
       </template>
       <InstallPanel v-else-if="page === 'install'" />
+      <PasswordRecovery v-else-if="page === 'forgot-password' || page === 'reset-password'" :key="route.path" />
       <div v-else-if="page === 'publish'" class="account-layout"><AuthPanel v-if="!isAuthenticated" /><WorkUpload @go-profile="router.push('/profile')" @uploaded="router.push('/')" /></div>
       <MyCreations v-else-if="page === 'creations'" />
       <OfflineLibrary v-else-if="page === 'downloads'" @open="openOfflineWork" />
@@ -84,6 +85,7 @@ const WorkUpload = defineAsyncComponent(() => import('./components/WorkUpload.vu
 const MyCreations = defineAsyncComponent(() => import('./components/MyCreations.vue'));
 const OfflineLibrary = defineAsyncComponent(() => import('./components/OfflineLibrary.vue'));
 const InstallPanel = defineAsyncComponent(() => import('./components/InstallPanel.vue'));
+const PasswordRecovery = defineAsyncComponent(() => import('./components/PasswordRecovery.vue'));
 const router = useRouter();
 const route = useRoute();
 const { profiles, works, selectedCreator, selectedWork, loading, error, load, loadCreator, loadWork, updateStats } = useCatalog();
@@ -103,9 +105,9 @@ const selection = ref(0);
 const online = ref(navigator.onLine);
 const navigation = [{ path: '/', page: 'home', label: 'Discover', icon: Compass }, { path: '/search', page: 'search', label: 'Search', icon: Search }, { path: '/publish', page: 'publish', label: 'Upload', icon: Upload }, { path: '/my-creations', page: 'creations', label: 'My works', icon: Library }, { path: '/downloads', page: 'downloads', label: 'Offline', icon: Download }, { path: '/profile', page: 'profile', label: 'Profile', icon: UserRound }];
 const types = [{ value: '', label: 'Everything' }, { value: 'music', label: 'Music' }, { value: 'poetry', label: 'Spoken & written' }, { value: 'photography', label: 'Photography' }, { value: 'visual_art', label: 'Visual art' }, { value: 'videography', label: 'Film' }];
-const page = computed(() => route.path === '/install' ? 'install' : route.path.startsWith('/creators/') ? 'creator' : route.path.startsWith('/works/') ? 'work' : navigation.find((item) => item.path === route.path)?.page || 'missing');
+const page = computed(() => route.path === '/forgot-password' ? 'forgot-password' : route.path === '/reset-password' ? 'reset-password' : route.path === '/install' ? 'install' : route.path.startsWith('/creators/') ? 'creator' : route.path.startsWith('/works/') ? 'work' : navigation.find((item) => item.path === route.path)?.page || 'missing');
 const titles: Record<string, string> = { home: 'Find your frequency.', search: 'Dig a little deeper.', publish: 'Your next release.', creations: 'Your catalog.', downloads: 'Offline downloads.', profile: 'Your space.', install: 'Take Underground with you.' };
-const title = computed(() => page.value === 'creator' ? selectedCreator.value?.displayName || 'Artist' : page.value === 'work' ? selectedWork.value?.title || 'Release' : titles[page.value] || 'Lost in the mix.');
+const title = computed(() => page.value === 'forgot-password' ? 'Recover your account.' : page.value === 'reset-password' ? 'A fresh start.' : page.value === 'creator' ? selectedCreator.value?.displayName || 'Artist' : page.value === 'work' ? selectedWork.value?.title || 'Release' : titles[page.value] || 'Lost in the mix.');
 const subtitles: Record<string, string> = { home: 'Fresh sounds and independent voices from Ethiopia and beyond.', search: 'Find a track, a voice, or a new perspective.', creator: 'Independent artist', work: 'Public release', publish: 'Music. Words. Images. Make something heard.', creations: 'Your releases, their reach, and what comes next.', profile: 'A home for you and your sound.', install: 'Install the web app or download the Android preview.' };
 const subtitle = computed(() => page.value === 'search' && search.value ? `Results for "${search.value}"` : subtitles[page.value] || '');
 const visibleWorks = computed(() => page.value === 'creator' ? selectedCreator.value?.works ?? [] : page.value === 'work' ? selectedWork.value ? [selectedWork.value] : [] : works.value);

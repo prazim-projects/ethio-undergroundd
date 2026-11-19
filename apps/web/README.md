@@ -14,6 +14,8 @@ npm run build --workspace apps/web
 
 Web builds use `dist/`, with an asset-only service worker. API responses, credentials and media are excluded from service-worker caches.
 
+Password recovery is linked from the sign-in panel through `/forgot-password` and `/reset-password`. Configure production SMTP with `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS` / `EMAIL_USE_SSL`, and `DEFAULT_FROM_EMAIL`; set `FRONTEND_URL` to the public frontend. Set a shared `DJANGO_CACHE_BACKEND` / `DJANGO_CACHE_LOCATION` for recovery rate limits across workers.
+
 ## Install and download from the website
 
 The permanent **Get app** link opens `/install` on every browser, including browsers that do not fire an installation prompt. Supporting browsers show the native PWA installer; the page also has manual Android, iPhone/iPad and desktop instructions. Installation acceptance/dismissal and already-installed state are handled without losing the prompt when navigating between pages. PWA installation guidance follows [MDN's installability guide](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable).

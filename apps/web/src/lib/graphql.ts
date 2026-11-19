@@ -182,6 +182,28 @@ export const signUp = (payload: SignUpPayload) => postJson<AuthResponse>("/auth/
 export const signIn = (identifier: string, password: string) =>
   postJson<AuthResponse>("/auth/sign-in/", { identifier, password });
 
+async function passwordRecoveryRequest(path: string, body: unknown): Promise<{ message: string }> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_ORIGIN}${path}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store',
+    });
+  } catch {
+    throw new Error('Could not reach the server. Check your connection and try again.');
+  }
+  const payload = await response.json().catch(() => null);
+  if (!response.ok || typeof payload?.message !== 'string') {
+    throw new Error(typeof payload?.error === 'string' ? payload.error : 'Password recovery is temporarily unavailable. Please try again later.');
+  }
+  return payload;
+}
+
+export const requestPasswordReset = (email: string) =>
+  passwordRecoveryRequest("/auth/forgot-password/", { email });
+
+export const resetPassword = (uid: string, token: string, password: string, confirmPassword: string) =>
+  passwordRecoveryRequest("/auth/reset-password/", { uid, token, password, confirmPassword });
+
 export const signInWithGoogle = (credential: string, clientId: string) =>
   postJson<AuthResponse>("/auth/google/", { credential }, { "X-Google-Client-Id": clientId });
 

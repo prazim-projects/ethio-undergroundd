@@ -23,6 +23,7 @@ from graphene_django.views import GraphQLView
 from catalog.auth import fayda_sign_in_callback, fayda_sign_in_start, google_sign_in, profile_detail, sign_in, sign_up
 from catalog.comments import delete_work_comment, work_comments
 from catalog.payments import initiate_telebirr_payment
+from catalog.password_reset import forgot_password, reset_password
 from catalog.resumable import start_upload, upload_session
 from catalog.uploads import download_work, my_works, record_work_play, stream_work, update_work_settings, upload_work, public_media
 from graphene.validation import depth_limit_validator
@@ -36,6 +37,8 @@ urlpatterns = [
     path('graphql/', graphql_view),
     path('auth/sign-up/', sign_up),
     path('auth/sign-in/', sign_in),
+    path('auth/forgot-password/', forgot_password),
+    path('auth/reset-password/', reset_password),
     path('auth/google/', google_sign_in),
     path('auth/fayda/start/', fayda_sign_in_start),
     path('auth/fayda/callback/', fayda_sign_in_callback),

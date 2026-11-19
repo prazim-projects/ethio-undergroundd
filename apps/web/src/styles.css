@@ -161,6 +161,9 @@ input[type="range"] { accent-color: var(--green); min-width: 0; width: 100%; hei
 .auth-panel__divider { text-align: center; color: var(--muted); font-size: 12px; margin: 18px 0; }
 .auth-panel > .secondary-button { width: 100%; margin-bottom: 12px; }
 .auth-panel__fine-print { margin-top: 15px; font-size: 11px; }
+.password-recovery { max-width: 480px; }
+.password-recovery label { font-size: 13px; font-weight: 650; }
+.recovery-back { display: block; margin-top: 20px; }
 .file-picker { display: grid; gap: 12px; padding: 14px; border: 1px dashed var(--input-line); font-size: 13px; }
 .inline-toggle { display: flex; gap: 12px; align-items: center; font-size: 13px; }
 .inline-toggle input { width: 18px; height: 18px; accent-color: var(--green); }

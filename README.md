@@ -10,6 +10,8 @@ Android/Capacitor setup, native camera capture, private offline downloads, image
 
 Public releases now have social sharing and a comment section. See [social sharing and release comments](docs/social-and-comments.md) for user behavior, API endpoints, permissions, and deployment steps.
 
+Forgot/reset password is available from the sign-in panel. Configure production SMTP and `FRONTEND_URL` before rollout; see the web README for settings and PWA update behavior.
+
 ## Tech Stack
 
 - Turborepo for workspace orchestration

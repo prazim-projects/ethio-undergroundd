@@ -30,6 +30,7 @@
         <p v-if="passwordMismatch" class="form-error">Passwords must match.</p>
         <button class="primary-button" type="submit" :disabled="loading || passwordMismatch">{{ loading ? "Working..." : mode === "sign-in" ? "Sign in" : "Create account" }}</button>
       </form>
+      <RouterLink v-if="mode === 'sign-in'" to="/forgot-password" class="text-button">Forgot password?</RouterLink>
       <div class="auth-panel__divider"><span>or</span></div>
       <div ref="googleButton" class="google-button"></div>
       <button type="button" class="secondary-button" @click="submitFayda" :disabled="loading">{{ loading ? "Working..." : "Continue with Fayda" }}</button>
