@@ -55,3 +55,13 @@ apps/api/tracks/
 apps/api/covers/
 apps/api/media/*
 apps/api/private-uploads/
+
+# Local documentation and PDF authoring artifacts
+README.local.md
+README.generated.md
+/docs/password-recovery.md
+/docs/creator-streaks.md
+/docs/ethio-underground-srs.md
+/ethio-underground-software-requirements.pdf
+/output/pdf/
+/tmp/pdfs/
